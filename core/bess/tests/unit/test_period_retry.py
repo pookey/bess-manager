@@ -1,5 +1,6 @@
 """Tests for period-level hardware write retry logic."""
 
+import threading
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -30,6 +31,9 @@ def _make_bsm_with_mocks():
     # retry tests were written for.
     bsm.schedule_store = MagicMock()
     bsm.schedule_store.get_period_data_at.return_value = None
+    bsm._schedule_update_lock = threading.Lock()
+    bsm._period_command_generation = 0
+    bsm._hardware_write_pending = False
     return bsm
 
 
@@ -59,9 +63,7 @@ class TestSchedulePeriodRetry:
         callback = bsm._scheduler.add_job.call_args[0][0]
         callback()
 
-        bsm._runtime_failure_tracker.dismiss_by_category.assert_called_with(
-            "period_apply"
-        )
+        bsm._runtime_failure_tracker.dismiss_by_category.assert_any_call("period_apply")
         # No new failure recorded on success
         bsm._runtime_failure_tracker.record_failure.assert_not_called()
         assert bsm._last_applied_discharge_rate == 50
