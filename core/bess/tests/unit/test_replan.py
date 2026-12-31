@@ -136,7 +136,7 @@ def test_replan_inside_a_quarter_leaves_recorded_energy_right() -> None:
         ha.get_grid_import_lifetime.return_value = 301.0
         with at_period(PERIOD, minute=0):
             system.refresh_prices()
-            system.update_battery_schedule(PERIOD)
+            system.update_battery_schedule()
         assert imported(PERIOD - 1) == pytest.approx(1.0)
 
         ha.get_grid_import_lifetime.return_value = 301.6
@@ -144,7 +144,7 @@ def test_replan_inside_a_quarter_leaves_recorded_energy_right() -> None:
             system.replan()
         ha.get_grid_import_lifetime.return_value = 301.9
         with at_period(PERIOD + 1, minute=0):
-            system.update_battery_schedule(PERIOD + 1)
+            system.update_battery_schedule()
 
     assert imported(PERIOD - 1) == pytest.approx(1.0)
     assert imported(PERIOD) == pytest.approx(0.9)
