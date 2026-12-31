@@ -236,6 +236,10 @@ The scheduler runs `update_battery_schedule()` at every period boundary
 `:05`, `:20`, `:35` and `:50`, so each cycle reads a cache filled minutes
 earlier. A price source can declare `prices_change_at_short_notice` (Octopus
 does); its prices are read once more 30 seconds before each boundary.
+**Replan now** (`POST /api/schedule/replan`) and saving price settings
+run the same update on demand, after refreshing prices. Updates run one at a
+time. One that falls inside a quarter does not collect energy data again: a
+quarter's energy is measured between its two boundaries.
 
 ```text
 
